@@ -29,7 +29,9 @@ import com.looker.droidify.receivers.InstalledAppReceiver
 import com.looker.droidify.service.SyncService
 import com.looker.droidify.utility.common.cache.Cache
 import com.looker.droidify.utility.common.extension.getDrawableCompat
+import com.looker.droidify.utility.common.extension.getInstalledApkSignature
 import com.looker.droidify.utility.common.extension.getInstalledPackagesCompat
+import com.looker.droidify.utility.common.extension.getSignatureSpoofingPackages
 import com.looker.droidify.utility.extension.toInstalledItem
 import com.looker.droidify.work.CleanUpWorker
 import dagger.hilt.android.HiltAndroidApp
@@ -83,9 +85,17 @@ class Droidify : Application(), SingletonImageLoader.Factory, Configuration.Prov
     }
 
     private fun listenApplications() {
+        val spoofingPackages = packageManager.getSignatureSpoofingPackages()
         val installedItems = packageManager
             .getInstalledPackagesCompat()
-            ?.map { it.toInstalledItem() }
+            ?.map { packageInfo ->
+                val apkSignature = if (packageInfo.packageName in spoofingPackages) {
+                    packageManager.getInstalledApkSignature(packageInfo)
+                } else {
+                    null
+                }
+                packageInfo.toInstalledItem(apkSignature)
+            }
         if (installedItems != null) {
             Database.InstalledAdapter.putAll(installedItems)
         }

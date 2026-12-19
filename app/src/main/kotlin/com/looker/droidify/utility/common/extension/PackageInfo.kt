@@ -136,6 +136,51 @@ fun PackageManager.getPackageArchiveInfoCompat(
     null
 }
 
+private const val META_DATA_FAKE_SIGNATURE = "fake-signature"
+
+/**
+ * Packages that ask the system to report a signature other than their own. This is known as
+ * signature spoofing and is what lets microG stand in for Google Play services. For these
+ * packages the [PackageInfo] returned by the system carries the spoofed signature.
+ */
+fun PackageManager.getSignatureSpoofingPackages(): Set<String> = try {
+    val applications = if (SdkCheck.isTiramisu) {
+        getInstalledApplications(
+            PackageManager.ApplicationInfoFlags.of(PackageManager.GET_META_DATA.toLong()),
+        )
+    } else {
+        getInstalledApplications(PackageManager.GET_META_DATA)
+    }
+    applications
+        .filter { it.metaData?.containsKey(META_DATA_FAKE_SIGNATURE) == true }
+        .mapTo(mutableSetOf()) { it.packageName }
+} catch (e: Exception) {
+    emptySet()
+}
+
+fun PackageManager.isSignatureSpoofing(packageName: String): Boolean = try {
+    val applicationInfo = if (SdkCheck.isTiramisu) {
+        getApplicationInfo(
+            packageName,
+            PackageManager.ApplicationInfoFlags.of(PackageManager.GET_META_DATA.toLong()),
+        )
+    } else {
+        getApplicationInfo(packageName, PackageManager.GET_META_DATA)
+    }
+    applicationInfo.metaData?.containsKey(META_DATA_FAKE_SIGNATURE) == true
+} catch (e: Exception) {
+    false
+}
+
+/**
+ * The signature of the installed APK file itself. Unlike the installed package's
+ * [PackageInfo], it is not affected by signature spoofing.
+ */
+fun PackageManager.getInstalledApkSignature(packageInfo: PackageInfo): Signature? =
+    packageInfo.applicationInfo?.sourceDir
+        ?.let { getPackageArchiveInfoCompat(it) }
+        ?.singleSignature
+
 fun PackageManager.getInstalledPackagesCompat(
     signatureFlag: Int = signaturesFlagCompat,
 ): List<PackageInfo>? = try {

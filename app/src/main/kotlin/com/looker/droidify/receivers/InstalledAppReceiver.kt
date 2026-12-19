@@ -5,7 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import com.looker.droidify.database.Database
+import com.looker.droidify.utility.common.extension.getInstalledApkSignature
 import com.looker.droidify.utility.common.extension.getPackageInfoCompat
+import com.looker.droidify.utility.common.extension.isSignatureSpoofing
 import com.looker.droidify.utility.extension.toInstalledItem
 
 class InstalledAppReceiver(
@@ -22,7 +24,12 @@ class InstalledAppReceiver(
                 -> {
                     val packageInfo = packageManager.getPackageInfoCompat(packageName)
                     if (packageInfo != null) {
-                        Database.InstalledAdapter.put(packageInfo.toInstalledItem())
+                        val apkSignature = if (packageManager.isSignatureSpoofing(packageName)) {
+                            packageManager.getInstalledApkSignature(packageInfo)
+                        } else {
+                            null
+                        }
+                        Database.InstalledAdapter.put(packageInfo.toInstalledItem(apkSignature))
                     } else {
                         Database.InstalledAdapter.delete(packageName)
                     }
