@@ -18,10 +18,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.looker.droidify"
+        // Droid-ify Next installs beside the official app, which is signed with another key
+        applicationId = "ninja.mje.droidify"
         minSdk = 23
-        versionName = "0.7.8"
-        versionCode = 780
+        // official version code times 100, plus the number of the Next build
+        versionName = "0.7.8-next.1"
+        versionCode = 78001
 
         testInstrumentationRunner = "com.looker.droidify.TestRunner"
     }
