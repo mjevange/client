@@ -136,14 +136,6 @@ data class Repository(
                 fingerprint = "3BF0D6ABFEAE2F401707B6D966BE743BF0EEE49C2561B9BA39073711F628937A",
             ),
             defaultRepository(
-                address = "https://microg.org/fdroid/repo",
-                name = "microG Project",
-                description = "The official repository for microG." +
-                    " microG is a lightweight open source implementation" +
-                    " of Google Play Services.",
-                fingerprint = "9BD06727E62796C0130EB6DAB39B73157451582CBD138E86C468ACC395D14165",
-            ),
-            defaultRepository(
                 address = "https://repo.netsyms.com/fdroid/repo",
                 name = "Netsyms Technologies",
                 description = "Official collection of open-source apps created" +
@@ -402,7 +394,16 @@ data class Repository(
             ),
         )
 
-        fun newRepos(): List<Repository> = listOf()
+        fun newRepos(): List<Repository> = listOf(
+            defaultRepository(
+                address = "https://eos.mje.ninja/fdroid/repo",
+                name = "MattApps",
+                description = "Apps from the ExpressiveOS Vanilla maintainer: mattyG," +
+                    " bleeding-edge microG builds, and Droid-ify Next.",
+                enabled = true,
+                fingerprint = "3912CAEE6B10C8AC2CECD2290EADA6512EFD74F1536E2EF9AD7BEEF1784EE638",
+            ),
+        )
 
         fun addressesToRemove(): List<String> = listOf(
             // Add repository addresses that should be removed during database upgrades and remove them from the lists above
