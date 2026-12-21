@@ -18,12 +18,12 @@ android {
     }
 
     defaultConfig {
-        // Droid-ify Next installs beside the official app, which is signed with another key
+        // Droid-ify Edge installs beside the official app, which is signed with another key
         applicationId = "ninja.mje.droidify"
         minSdk = 23
-        // official version code times 100, plus the number of the Next build
-        versionName = "0.7.8-next.1"
-        versionCode = 78001
+        // official version code times 100, plus the number of the Edge build
+        versionName = "0.7.8-edge.2"
+        versionCode = 78002
 
         testInstrumentationRunner = "com.looker.droidify.TestRunner"
     }
